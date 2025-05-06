@@ -14,7 +14,7 @@ from mpl_toolkits.mplot3d import Axes3D  # 确保引入3D支持
 from pymatgen.core import Structure, Lattice
 
 
-# 可配置参数
+# 可配置参数, 替换成你输入的电镜图像的组成元素和分辨率
 PIXEL_SIZE = 0.1
 ELEMENTS_TYPE = ['As', 'Si']
 MAX_NUM_ITER = 4
