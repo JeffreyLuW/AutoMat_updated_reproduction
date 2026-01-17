@@ -1,2 +1,97 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Large datasets and data directories
 dataset/
-hf_STEM2Mat
+datasets/
+data/
+hf_STEM2Mat/
+logging_params/
+test_output_2dm65/
+test_output_tier1_3095/
+test_output_tier1_3095_agent/
+
+*.h5
+*.hdf5
+*.npz
+*.npy
+
+
+
+# Model checkpoints and logs
+*.ckpt
+*.pth
+*.pt
+*.pkl
+*.pickle
+logging_params/
+checkpoints/
+models/
+saved_models/
+wandb/
+lightning_logs/
+
+# Large image files (if they're outputs)
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.bmp
+# But keep small images like logos
+!AutoMat_Logo.png
+!**/logo*.png
+!**/Logo*.png
+
+# CIF files (crystal structure files - can be large)
+*.cif
+# But keep example/small CIF files if needed
+# !example.cif
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Large JSON files (if they're datasets)
+# Uncomment if needed:
+# *.json
+# !package.json
+# !tsconfig.json
+
+# Compressed files
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# Temporary files
+*.bak
+*.cache
+.cache/
