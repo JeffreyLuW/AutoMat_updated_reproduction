@@ -35,8 +35,8 @@ from pymatgen.core import Structure
 
 # ===== 请确认以下自定义模块可 import =====
 from test_large_image_model_batch import inference_large_image_cv2_pil
-from structure_recongnition.batch_structure_paired import match_one, load_metadata, extract_material_id
-from structure_recongnition.batch_atoms_analysis import process_image, shrink_once
+from structure_paired_reconstruction.batch_structure_paired import match_one, load_metadata, extract_material_id
+from structure_paired_reconstruction.batch_atoms_analysis import process_image, shrink_once
 from mattersim.forcefield import MatterSimCalculator
 from mattersim.applications.relax import Relaxer
 
@@ -128,7 +128,12 @@ def run_agent_pipeline(
 
     # === 2. 模板匹配 ===
     print(f"\n=== [2] Template matching ===")
-    metadata = load_metadata(Path(metadata_csv))
+    metadata = {}
+    meta_path = Path(metadata_csv) if metadata_csv else None
+    if meta_path and meta_path.exists():
+        metadata = load_metadata(meta_path)
+    else:
+        print(f"⚠️ metadata_csv not found: {metadata_csv} (skip element inference)")
     user_elems = parse_elements_from_text(user_message)
     if user_elems:
         print("User‑provided elements:", user_elems)
@@ -144,7 +149,7 @@ def run_agent_pipeline(
     print("Chosen label:", best_label_name)
 
     # 若用户没给元素 → 用 label 的 material_id 去 CSV 查
-    if not user_elems:
+    if not user_elems and metadata:
         mid = extract_material_id(best_label_name)
         user_elems = sorted(metadata.get(mid, []))
         if user_elems:

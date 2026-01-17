@@ -1,4 +1,4 @@
-import common
+from . import common
 
 import torch.nn as nn
 

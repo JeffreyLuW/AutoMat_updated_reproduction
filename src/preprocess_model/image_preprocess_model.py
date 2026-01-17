@@ -1,4 +1,4 @@
-from SR_model.edsr import EDSR
+from .SR_model.edsr import EDSR
 from .vae_models.vanilla_vae import VanillaVAE
 import torch
 import torch.nn as nn

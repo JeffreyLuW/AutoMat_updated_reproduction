@@ -24,10 +24,41 @@ warnings.filterwarnings("ignore", category=OptimizeWarning)
 # -----------------------------------------------------------------------
 # 全局默认（可被 main 覆盖）
 # -----------------------------------------------------------------------
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+def _default_weight_path() -> str:
+    ckpt_dir = _REPO_ROOT / "runs" / "models"
+    ckpts = sorted(ckpt_dir.glob("**/checkpoints/*.ckpt"), key=lambda p: p.stat().st_mtime, reverse=True)
+    if ckpts:
+        return str(ckpts[0])
+    return str(_REPO_ROOT / "runs" / "models" / "VanillaVAE" / "latest.ckpt")
+
+def _default_label_dir() -> str:
+    candidates = [
+        _REPO_ROOT / "hf_STEM2Mat" / "tier2" / "label",
+        _REPO_ROOT / "hf_STEM2Mat" / "tier1" / "label",
+        _REPO_ROOT / "hf_STEM2Mat" / "tier3" / "label",
+        _REPO_ROOT / "data_generation" / "label",
+    ]
+    for p in candidates:
+        if p.exists():
+            return str(p)
+    return str(_REPO_ROOT / "data_generation" / "label")
+
+def _default_metadata_csv() -> str:
+    candidates = [
+        _REPO_ROOT / "hf_STEM2Mat" / "property.csv",
+        _REPO_ROOT / "baseline" / "property.csv",
+    ]
+    for p in candidates:
+        if p.exists():
+            return str(p)
+    return str(_REPO_ROOT / "baseline" / "property.csv")
+
 _PIPELINE_DEFAULTS: Dict[str, str] = {
-    "weight_path": "/home/aiprogram/project/yaotian/phase_structure_reconstruction/MOE_model_weights/moe_model.ckpt",
-    "label_dir": "/home/aiprogram/project/yaotian/phase_structure_reconstruction/data_generation/label",
-    "metadata_csv": "/home/aiprogram/project/yaotian/phase_structure_reconstruction/baseline/property.csv",
+    "weight_path": _default_weight_path(),
+    "label_dir": _default_label_dir(),
+    "metadata_csv": _default_metadata_csv(),
 }
 
 
@@ -100,7 +131,7 @@ def main():
     parser.add_argument('--weight_path', type=str, default=_PIPELINE_DEFAULTS["weight_path"])
     parser.add_argument('--label_dir', type=str, default=_PIPELINE_DEFAULTS["label_dir"])
     parser.add_argument('--metadata_csv', type=str, default=_PIPELINE_DEFAULTS["metadata_csv"])
-    parser.add_argument('--work_root', type=str, default='/home/aiprogram/project/yaotian/phase_structure_reconstruction/baseline', help="一次性 pipeline 的结果保存目录")
+    parser.add_argument('--work_root', type=str, default=str(_REPO_ROOT / "results"), help="一次性 pipeline 的结果保存目录")
     args = parser.parse_args()
 
     llm_cfg = {

@@ -1,5 +1,6 @@
 import argparse
-import SR_model.template as template
+from pathlib import Path
+from ..SR_model import template
 
 
 parser = argparse.ArgumentParser(description='EDSR and MDSR')
@@ -18,10 +19,12 @@ parser.add_argument('--n_GPUs', type=int, default=1,
                     help='number of GPUs')
 
 # Data specifications
+default_config = Path(__file__).resolve().parent / "vae.yaml"
+default_data_root = Path(__file__).resolve().parents[3] / "dataset"
 parser.add_argument('--config', '-c', dest="filename", metavar='FILE', help='path to the config file',
-                    default='/home/aiprogram/project/yaotian/phase_structure_reconstruction/preprocess_model/configs/vae.yaml')
+                    default=str(default_config))
 parser.add_argument('--dir_data', type=str,
-                    default='/home/aiprogram/project/yaotian/phase_structure_reconstruction/STEM_data_ZrO_0304',
+                    default=str(default_data_root),
                     help='dataset directory')
 parser.add_argument('--dir_demo', type=str, default='../test',
                     help='demo image directory')
@@ -124,7 +127,7 @@ parser.add_argument('--save_results', action='store_true',
 parser.add_argument('--save_gt', action='store_true',
                     help='save low-resolution and high-resolution images together')
 
-args = parser.parse_args()
+args, _unknown = parser.parse_known_args()
 template.set_template(args)
 
 args.scale = list(map(lambda x: int(x), args.scale.split('+')))

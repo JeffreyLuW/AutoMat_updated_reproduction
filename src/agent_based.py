@@ -38,10 +38,41 @@ from openai import OpenAI  # pip install openai
 # 全局默认（可被 main 覆盖）
 # -----------------------------------------------------------------------
 _MODEL_NAME = "deepseek-chat"
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+def _default_weight_path() -> str:
+    ckpt_dir = _REPO_ROOT / "runs" / "models"
+    ckpts = sorted(ckpt_dir.glob("**/checkpoints/*.ckpt"), key=lambda p: p.stat().st_mtime, reverse=True)
+    if ckpts:
+        return str(ckpts[0])
+    return str(_REPO_ROOT / "runs" / "models" / "VanillaVAE" / "latest.ckpt")
+
+def _default_label_dir() -> str:
+    candidates = [
+        _REPO_ROOT / "hf_STEM2Mat" / "tier2" / "label",
+        _REPO_ROOT / "hf_STEM2Mat" / "tier1" / "label",
+        _REPO_ROOT / "hf_STEM2Mat" / "tier3" / "label",
+        _REPO_ROOT / "data_generation" / "label",
+    ]
+    for p in candidates:
+        if p.exists():
+            return str(p)
+    return str(_REPO_ROOT / "data_generation" / "label")
+
+def _default_metadata_csv() -> str:
+    candidates = [
+        _REPO_ROOT / "hf_STEM2Mat" / "property.csv",
+        _REPO_ROOT / "baseline" / "property.csv",
+    ]
+    for p in candidates:
+        if p.exists():
+            return str(p)
+    return str(_REPO_ROOT / "baseline" / "property.csv")
+
 _PIPELINE_DEFAULTS: Dict[str, str] = {
-    "weight_path": "/home/aiprogram/project/yaotian/phase_structure_reconstruction/MOE_model_weights/moe_model.ckpt",
-    "label_dir": "/home/aiprogram/project/yaotian/phase_structure_reconstruction/data_generation/label",
-    "metadata_csv": "/home/aiprogram/project/yaotian/phase_structure_reconstruction/baseline/property.csv",
+    "weight_path": _default_weight_path(),
+    "label_dir": _default_label_dir(),
+    "metadata_csv": _default_metadata_csv(),
 }
 
 # -----------------------------------------------------------------------
@@ -49,8 +80,10 @@ _PIPELINE_DEFAULTS: Dict[str, str] = {
 # -----------------------------------------------------------------------
 try:
     from pipline_framework import run_agent_pipeline
-except ImportError:
-    print("❌ 无法导入 run_agent_pipeline，请检查 PYTHONPATH 和模块名！")
+except ImportError as exc:
+    print("❌ 无法导入 run_agent_pipeline，请检查 PYTHONPATH、模块名和依赖！")
+    traceback.print_exc()
+    print(f"ImportError: {exc}")
     sys.exit(1)
 
 
@@ -237,8 +270,9 @@ if __name__ == "__main__":
     parser.add_argument("--label_dir",   default=_PIPELINE_DEFAULTS["label_dir"])
     parser.add_argument("--metadata_csv",default=_PIPELINE_DEFAULTS["metadata_csv"])
     parser.add_argument("--image_path",  default=None, help="若指定，则脚本启动后直接执行一次性 pipeline")
-    parser.add_argument("--work_root",   default='/home/aiprogram/project/yaotian/phase_structure_reconstruction/baseline', help="一次性 pipeline 的结果保存目录")
+    parser.add_argument("--work_root",   default=str(_REPO_ROOT / "results"), help="一次性 pipeline 的结果保存目录")
     parser.add_argument("--user_message", default=None, help="一次性 pipeline 的用户补充说明")
+    parser.add_argument("--no_llm", action="store_true", help="仅运行 pipeline，不调用大模型解读")
 
     args = parser.parse_args()
     # 覆盖配置
@@ -253,6 +287,10 @@ if __name__ == "__main__":
         out = run_structure_pipeline(args.image_path, args.work_root, args.user_message)
         print("\n🔹 JSON 结果：")
         print(out)
+        if args.no_llm or not args.api_key:
+            print("🔹 已跳过 LLM 解读（--no_llm 或未提供 api_key）。")
+            sys.exit(0)
+
         # 将 out 与用户补充说明一起发送给模型进行解读
         messages = [
             {"role": "system", "content": _SYSTEM_PROMPT},
@@ -261,13 +299,16 @@ if __name__ == "__main__":
         ]
         client = OpenAI(api_key=args.api_key, base_url=args.api_base)
 
-        resp = client.chat.completions.create(
-            model=_MODEL_NAME,
-            messages=messages,
-            temperature=0.2,
-        )
-        reply = resp.choices[0].message.content
-        print(f"\nAssistant> {reply}\n")
+        try:
+            resp = client.chat.completions.create(
+                model=_MODEL_NAME,
+                messages=messages,
+                temperature=0.2,
+            )
+            reply = resp.choices[0].message.content
+            print(f"\nAssistant> {reply}\n")
+        except Exception as exc:
+            print(f"⚠️ LLM 解读失败：{exc}")
         sys.exit(0)
 
     # 交互式模式

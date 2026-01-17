@@ -26,8 +26,6 @@ os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
 os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
 import re
-import sys
-sys.path.append('/home/aiprogram/project/yaotian/phase_structure_reconstruction/structure_recongnition')
 import warnings
 import cv2
 import numpy as np
@@ -43,7 +41,7 @@ from ase.neighborlist import neighbor_list
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import multiprocessing
 
-from shrink_cif import load_structure, extract_and_write, find_best_window
+from .shrink_cif import load_structure, extract_and_write, find_best_window
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 

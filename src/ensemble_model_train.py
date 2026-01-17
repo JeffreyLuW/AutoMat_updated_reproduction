@@ -24,7 +24,7 @@ import torch.nn as nn
 
 
 if __name__ == '__main__':
-    gating_weights = 'structure_recongnition/saved_models'
+    gating_weights = str(Path(__file__).resolve().parent / "structure_paired_reconstruction/saved_models")
     sr_model_args = args
     with open(args.filename, 'r') as file:
         try:
@@ -72,4 +72,6 @@ if __name__ == '__main__':
     print(f"======= Training {config['model_params']['name']} =======")
     runner.fit(experiment, datamodule=data)
     shutil.copy(args.filename, tb_logger.log_dir)
-    shutil.copy('preprocess_model/configs/option.py', tb_logger.log_dir)
+    option_src = Path(__file__).resolve().parent / "preprocess_model" / "configs" / "option.py"
+    if option_src.exists():
+        shutil.copy(str(option_src), tb_logger.log_dir)

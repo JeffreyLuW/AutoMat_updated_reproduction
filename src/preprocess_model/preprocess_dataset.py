@@ -2,7 +2,7 @@ import os
 import glob
 import random
 import pickle
-from SR_model.data import common
+from .SR_model.data import common
 
 import numpy as np
 import imageio
@@ -117,7 +117,7 @@ class DIVAESRDataset(data.Dataset):
         binary = (img > thresh).astype(np.uint8)
         # Convert the binary image array back to an image
         binary_img = Image.fromarray(binary * 255)  # Scale values back to 255 for visual clarity (0 or 255)
-        return binary_img
+        return np.array(binary_img)
 
     def build_cat_label(self,
                     img: np.ndarray,
@@ -171,8 +171,8 @@ class DIVAESRDataset(data.Dataset):
         pair = common.set_channel(*pair, n_channels=self.args.n_colors)
         pair_t = common.np2Tensor(*pair, rgb_range=self.args.rgb_range)
         # pair_t[0]: lr, pair_t[1]: hr, pair_t[2]: cat_hr_label
-        lr_resize = transforms.Resize(64)
-        hr_resize = transforms.Resize(128)
+        lr_resize = transforms.Resize((64, 64))
+        hr_resize = transforms.Resize((128, 128))
         lr_img = lr_resize(pair_t[0])
         lr_label = lr_resize(pair_t[1])
         hr_label = hr_resize(pair_t[1])
